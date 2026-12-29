@@ -2,7 +2,13 @@
 <html>
 <head>
   <script type="text/javascript">
-    window.location.href = "zsc://" + window.location.search
+    const query = new URLSearchParams(window.location.search)
+    const states = query.getAll("state")
+
+    if (states.length <= 1 && (query.has("code") || query.has("error"))) {
+      const scheme = states[0]?.startsWith("debug.") ? "zsc-debug" : "zsc"
+      window.location.href = scheme + "://" + window.location.search
+    }
   </script>
   <title>ZSC</title>
 </head>
