@@ -1,17 +1,285 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <script type="text/javascript">
-    const query = new URLSearchParams(window.location.search)
-    const states = query.getAll("state")
-
-    if (states.length <= 1 && (query.has("code") || query.has("error"))) {
-      const scheme = states[0]?.startsWith("debug.") ? "zsc-debug" : "zsc"
-      window.location.href = scheme + "://" + window.location.search
-    }
-  </script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="referrer" content="no-referrer">
   <title>ZSC</title>
+  <style>
+    :root {
+      --paper: #fbfbfd;
+      --ink: #19191e;
+      --detail: #575760;
+      --link: #085fcb;
+      --button: #0865d7;
+      --icon: linear-gradient(#fff, #f5f5f8);
+      --number: #3f526f;
+      --circle: #e9edf6;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --paper: #17171a;
+        --ink: #f6f6f9;
+        --detail: #b6b6c0;
+        --link: #82b9ff;
+        --button: #1069d4;
+        --icon: linear-gradient(#484850, #26262d);
+        --number: #cfddf7;
+        --circle: #2c3443;
+      }
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      background: var(--paper);
+      color: var(--ink);
+      font: 16px/1.45 -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+      text-align: center;
+    }
+
+    main {
+      max-width: 28rem;
+      padding: 60px 20px 36px;
+    }
+
+    .icon {
+      display: grid;
+      place-items: center;
+      width: 67px;
+      height: 67px;
+      margin: 0 auto 20px;
+      border-radius: 24%;
+      background: var(--icon);
+      box-shadow: inset 0 1px 1px #ffffff90, 0 1px 2px #11112a20, 0 6px 16px #22224414, 0 0 0 1px #80808b19;
+    }
+
+    .icon svg {
+      width: 64%;
+      margin-top: 7%;
+      filter: drop-shadow(0 2px 2px #65258725);
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: clamp(25px, 4.2vw, 30px);
+      line-height: 1.16;
+      font-weight: 650;
+      letter-spacing: -.035em;
+      text-wrap: balance;
+    }
+
+    p {
+      max-width: 365px;
+      margin: 0 auto;
+      color: var(--detail);
+      text-wrap: balance;
+    }
+
+    button, summary {
+      font: inherit;
+      color: var(--link);
+      cursor: pointer;
+    }
+
+    #language {
+      position: absolute;
+      left: 15px;
+      top: 7px;
+      background: transparent;
+      border: 0;
+      padding: 0 10px;
+      min-height: 44px;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    #language:hover, summary:hover { text-decoration: underline; }
+
+    #open {
+      margin-top: 24px;
+      padding: 10px 23px;
+      min-height: 44px;
+      background: var(--button);
+      color: white;
+      border: 0;
+      border-radius: 12px;
+      font-weight: 560;
+      letter-spacing: -.015em;
+    }
+
+    #open svg { vertical-align: -2px; margin-left: 4px; }
+    #open:hover { filter: brightness(1.05); }
+    #open:active { filter: brightness(.93); }
+
+    summary {
+      width: fit-content;
+      margin: 9px auto 0;
+      font-size: 14px;
+      line-height: 44px;
+    }
+
+    ol:not([hidden]) {
+      width: fit-content;
+      margin: 19px auto 0;
+      padding: 0;
+      display: grid;
+      gap: 12px;
+      text-align: left;
+      font-size: 15px;
+      list-style: none;
+      counter-reset: step;
+    }
+
+    li {
+      position: relative;
+      padding-left: 33px;
+      counter-increment: step;
+    }
+
+    li::before {
+      content: counter(step);
+      position: absolute;
+      left: 0;
+      width: 23px;
+      line-height: 23px;
+      text-align: center;
+      border-radius: 50%;
+      background: var(--circle);
+      color: var(--number);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    strong { font-weight: 600; }
+    details ol { margin-top: 4px; }
+    footer { margin-top: 22px; color: var(--detail); font-size: 14px; }
+    details:not([open]) + footer { margin-top: 6px; }
+  </style>
 </head>
 <body>
+  <main>
+    <div class="icon" aria-hidden="true">
+      <svg viewBox="0 0 659 690" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="logo" x1="40" y1="16" x2="586" y2="690" gradientUnits="userSpaceOnUse">
+            <stop offset="0.0620934" stop-color="#0088FF"/>
+            <stop offset="0.475336" stop-color="#CB30E0"/>
+            <stop offset="0.810021" stop-color="#FF383C"/>
+          </linearGradient>
+        </defs>
+        <path fill="url(#logo)" d="M96.1151 0C25.824 0 -20.6343 73.0562 9.17572 136.713L242.215 634.348C276.735 708.064 381.573 708.064 416.093 634.348L649.132 136.713C678.942 73.0562 632.484 0 562.193 0H96.1151Z"/>
+      </svg>
+    </div>
+    <noscript>
+      <p>Enable JavaScript to open ZSC, then reload this page.</p>
+      <p lang="ru">Включите JavaScript и обновите страницу, чтобы открыть ZSC.</p>
+    </noscript>
+    <button id="language" type="button" hidden></button>
+    <h1></h1>
+    <p id="message"></p>
+    <button id="open" type="button" hidden>
+      <span></span>
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor"
+           stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" aria-hidden="true">
+        <path d="M3.5 12.5l9-9m-8 0h8v8"/>
+      </svg>
+    </button>
+    <details>
+      <summary></summary>
+      <ol lang="en" hidden>
+        <li>Click <span class="app"></span> in the menu bar on your Mac.</li>
+        <li>Choose <strong>Settings…</strong></li>
+        <li>Select <strong>General</strong></li>
+        <li>Click <strong>Sign In with TiMe…</strong></li>
+      </ol>
+      <ol lang="ru" hidden>
+        <li>Нажмите <span class="app"></span> в строке меню Mac.</li>
+        <li>Выберите <strong>«Настройки…»</strong></li>
+        <li>Откройте раздел <strong>«Основные»</strong></li>
+        <li>Нажмите <strong>«Войти с TiMe»</strong></li>
+      </ol>
+    </details>
+    <footer></footer>
+  </main>
+  <script>
+    const search = window.location.search
+    const query = new URLSearchParams(search)
+    const states = query.getAll("state")
+    // Older releases send no state. Only Debug adds the "debug." prefix.
+    const debug = states.length === 1 && states[0].startsWith("debug.")
+    const app = debug ? "ZSC Debug" : "ZSC"
+    const scheme = debug ? "zsc-debug" : "zsc"
+    const hasCallback = states.length <= 1 && (query.has("code") || query.has("error"))
+    const error = query.get("error")
+    const codes = query.getAll("code")
+    const canOpen = hasCallback && error === null && codes.length === 1 && codes[0].trim() !== ""
+
+    function openApp() {
+      // Preserve the original encoding for both automatic and manual handoff.
+      window.location.href = scheme + "://" + search
+    }
+
+    const language = document.querySelector("#language")
+    const openButton = document.querySelector("#open")
+    const details = document.querySelector("details")
+    const steps = document.querySelectorAll("ol")
+
+    function render(ru) {
+      const lang = ru ? "ru" : "en"
+      document.documentElement.lang = lang
+      language.lang = ru ? "en" : "ru"
+      language.textContent = ru ? "English" : "Русский"
+      for (const list of steps) list.hidden = list.lang !== lang
+
+      let title, message
+      if (canOpen) {
+        title = ru ? `Продолжите в ${app}` : `Continue in ${app}`
+        message = ru
+          ? `Если появится запрос, разрешите браузеру открыть ${app}. Если приложение не открылось, нажмите кнопку ниже.`
+          : `Allow your browser to open ${app} if prompted. If nothing happens, click the button below.`
+        openButton.querySelector("span").textContent = ru ? `Открыть ${app}` : `Open ${app}`
+        details.querySelector("summary").textContent = ru ? `${app} не открывается?` : `${app} didn’t open?`
+      } else if (hasCallback && error === "access_denied") {
+        title = ru ? "Вход отменен" : "Sign-in canceled"
+        message = ru
+          ? `Вы можете снова войти с TiMe через ${app}.`
+          : `You can try signing in with TiMe again from ${app}.`
+      } else if (hasCallback && error !== null) {
+        title = ru ? "Авторизация не удалась" : "Sign-in Failed"
+        message = ru ? "Пожалуйста, попробуйте позже." : "Please try again later."
+      } else {
+        title = ru ? "Ссылка для входа недействительна" : "This sign-in link is invalid"
+        message = ru ? `Войдите с TiMe заново через ${app}.` : `Sign in with TiMe again from ${app}.`
+      }
+
+      document.title = title
+      document.querySelector("h1").textContent = title
+      document.querySelector("#message").textContent = message
+      document.querySelector("footer").textContent = canOpen
+        ? (ru ? `Когда откроется ${app}, эту вкладку можно закрыть.` : `Once ${app} opens, you can close this tab.`)
+        : (ru ? "Эту вкладку можно закрыть." : "You can close this tab.")
+    }
+
+    for (const label of document.querySelectorAll(".app")) label.textContent = app
+    if (canOpen) {
+      openButton.hidden = false
+      openButton.addEventListener("click", openApp)
+    } else {
+      details.replaceWith(...steps)
+    }
+
+    language.hidden = false
+    language.addEventListener("click", () => render(language.lang === "ru"))
+    render(navigator.language.toLowerCase().split("-")[0] === "ru")
+
+    // Forward denials too so ZSC can clear the pending sign-in attempt.
+    if (hasCallback) openApp()
+  </script>
 </body>
 </html>
