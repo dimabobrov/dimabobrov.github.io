@@ -157,7 +157,7 @@
     }
 
     strong { font-weight: 600; }
-    details ol { margin-top: 4px; }
+    details p { margin: 4px 0 16px; font-size: 15px; }
     footer { margin-top: 22px; color: var(--detail); font-size: 14px; text-wrap: balance; }
     details:not([open]) + footer { margin-top: 6px; }
   </style>
@@ -195,6 +195,7 @@
     </button>
     <details>
       <summary></summary>
+      <p></p>
       <ol lang="en" hidden>
         <li>Click <span class="app"></span> in the menu bar on your Mac.</li>
         <li>Choose <strong>Settings…</strong></li>
@@ -228,10 +229,10 @@
     const scheme = debug ? "zsc-debug" : "zsc"
     const validRoute = states.length <= 1 && (debugFlags.length === 0 ||
       (debugFlags.length === 1 && ["true", "false"].includes(debugFlags[0])))
-    const hasCallback = validRoute && (query.has("code") || query.has("error"))
-    const error = query.get("error")
     const codes = query.getAll("code")
-    const canOpen = hasCallback && error === null && codes.length === 1 && codes[0].trim() !== ""
+    const errors = query.getAll("error")
+    const canOpen = validRoute && errors.length === 0 && codes.length === 1 && codes[0].trim() !== ""
+    const error = validRoute && codes.length === 0 && errors.length === 1 ? errors[0].trim() : ""
 
     function openApp() {
       // Preserve the original encoding for both automatic and manual handoff.
@@ -257,13 +258,16 @@
           ? `Если появится запрос, разрешите браузеру открыть ${app}.\nЕсли приложение не открылось, нажмите кнопку ниже.`
           : `Allow your browser to open ${app} if prompted.\nIf nothing happens, click the button below.`
         openButton.querySelector("span").textContent = ru ? `Открыть ${app}` : `Open ${app}`
-        details.querySelector("summary").textContent = ru ? `${app} не открывается?` : `${app} didn’t open?`
-      } else if (hasCallback && error === "access_denied") {
+        details.querySelector("summary").textContent = ru ? "Не удалось войти?" : "Still not signed in?"
+        details.querySelector("p").textContent = ru
+          ? `Срок действия ссылки мог истечь. Войдите с TiMe заново через ${app}.`
+          : `The link may have expired. Sign in with TiMe again from ${app}.`
+      } else if (error === "access_denied") {
         title = ru ? "Вход отменен" : "Sign-in canceled"
         message = ru
           ? `Вы можете снова войти с TiMe через ${app}.`
           : `You can try signing in with TiMe again from ${app}.`
-      } else if (hasCallback && error !== null) {
+      } else if (error) {
         title = ru ? "Авторизация не удалась" : "Sign-in Failed"
         message = ru ? "Пожалуйста, попробуйте позже." : "Please try again later."
       } else {
@@ -297,7 +301,7 @@
     render()
 
     // Forward denials too so ZSC can clear the pending sign-in attempt.
-    if (hasCallback) openApp()
+    if (canOpen || error) openApp()
   </script>
 </body>
 </html>
