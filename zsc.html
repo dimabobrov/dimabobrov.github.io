@@ -81,7 +81,7 @@
       text-wrap: balance;
     }
 
-    button, summary {
+    button, select, summary {
       font: inherit;
       color: var(--link);
       cursor: pointer;
@@ -180,7 +180,10 @@
       <p>Enable JavaScript to open ZSC, then reload this page.</p>
       <p lang="ru">Включите JavaScript и обновите страницу, чтобы открыть ZSC.</p>
     </noscript>
-    <button id="language" type="button" hidden></button>
+    <select id="language" aria-label="Language" hidden>
+      <option value="en" lang="en">English</option>
+      <option value="ru" lang="ru">Русский</option>
+    </select>
     <h1></h1>
     <p id="message"></p>
     <button id="open" type="button" hidden>
@@ -230,11 +233,11 @@
     const details = document.querySelector("details")
     const steps = document.querySelectorAll("ol")
 
-    function render(ru) {
-      const lang = ru ? "ru" : "en"
+    function render() {
+      const lang = language.value
+      const ru = lang === "ru"
       document.documentElement.lang = lang
-      language.lang = ru ? "en" : "ru"
-      language.textContent = ru ? "English" : "Русский"
+      language.setAttribute("aria-label", ru ? "Язык" : "Language")
       for (const list of steps) list.hidden = list.lang !== lang
 
       let title, message
@@ -274,9 +277,10 @@
       details.replaceWith(...steps)
     }
 
+    language.value = navigator.language.toLowerCase().split("-")[0] === "ru" ? "ru" : "en"
     language.hidden = false
-    language.addEventListener("click", () => render(language.lang === "ru"))
-    render(navigator.language.toLowerCase().split("-")[0] === "ru")
+    language.addEventListener("change", render)
+    render()
 
     // Forward denials too so ZSC can clear the pending sign-in attempt.
     if (hasCallback) openApp()
