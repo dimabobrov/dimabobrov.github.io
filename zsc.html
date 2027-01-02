@@ -222,8 +222,8 @@
     const languages = fields.getAll("lang")
     const debug = legacy ? state.startsWith("debug.") : debugFlags[0] === "true"
     const appLanguage = legacy
-      ? state.match(/^(?:debug\.)?(en|ru)\.[A-Za-z0-9_-]+$/)?.[1]
-      : (languages.length === 1 ? languages[0] : null)
+      ? state.replace(/^debug\./, "").match(/^([^.]+)\.[A-Za-z0-9_-]+$/)?.[1]
+      : (languages.length > 1 ? "" : languages[0])
     const app = debug ? "ZSC Debug" : "ZSC"
     const scheme = debug ? "zsc-debug" : "zsc"
     const validRoute = states.length <= 1 && (debugFlags.length === 0 ||
@@ -287,10 +287,11 @@
       details.replaceWith(...steps)
     }
 
-    const browserLanguage = navigator.language.toLowerCase().split("-")[0]
-    language.value = appLanguage === "en" || appLanguage === "ru"
-      ? appLanguage
-      : (browserLanguage === "ru" ? "ru" : "en")
+    // Only older callbacks without a language inherit the browser preference.
+    const preferred = (appLanguage ?? navigator.language).toLowerCase().split(/[-_]/)[0]
+    language.value = [...language.options].some(option => option.value === preferred)
+      ? preferred
+      : document.documentElement.lang
     language.hidden = false
     language.addEventListener("change", render)
     render()
