@@ -214,11 +214,21 @@
     const search = window.location.search
     const query = new URLSearchParams(search)
     const states = query.getAll("state")
-    // Older releases send no state. Only Debug adds the "debug." prefix.
-    const debug = states.length === 1 && states[0].startsWith("debug.")
+    const state = states.length === 1 ? states[0] : ""
+    // Older builds used [debug.][language.]nonce or sent no state at all.
+    const legacy = !state.includes("=")
+    const fields = new URLSearchParams(legacy ? "" : state)
+    const debugFlags = [...fields.getAll("debug"), ...fields.getAll("debug.enabled")]
+    const languages = fields.getAll("lang")
+    const debug = legacy ? state.startsWith("debug.") : debugFlags[0] === "true"
+    const appLanguage = legacy
+      ? state.match(/^(?:debug\.)?(en|ru)\.[A-Za-z0-9_-]+$/)?.[1]
+      : (languages.length === 1 ? languages[0] : null)
     const app = debug ? "ZSC Debug" : "ZSC"
     const scheme = debug ? "zsc-debug" : "zsc"
-    const hasCallback = states.length <= 1 && (query.has("code") || query.has("error"))
+    const validRoute = states.length <= 1 && (debugFlags.length === 0 ||
+      (debugFlags.length === 1 && ["true", "false"].includes(debugFlags[0])))
+    const hasCallback = validRoute && (query.has("code") || query.has("error"))
     const error = query.get("error")
     const codes = query.getAll("code")
     const canOpen = hasCallback && error === null && codes.length === 1 && codes[0].trim() !== ""
@@ -277,7 +287,10 @@
       details.replaceWith(...steps)
     }
 
-    language.value = navigator.language.toLowerCase().split("-")[0] === "ru" ? "ru" : "en"
+    const browserLanguage = navigator.language.toLowerCase().split("-")[0]
+    language.value = appLanguage === "en" || appLanguage === "ru"
+      ? appLanguage
+      : (browserLanguage === "ru" ? "ru" : "en")
     language.hidden = false
     language.addEventListener("change", render)
     render()
